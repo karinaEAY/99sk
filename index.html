@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script RB - Modern App</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome (keep for some icons, but checkmark will be SVG) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#22c55e',
+                            glow: '#4ade80',
+                            dark: '#15803d'
+                        },
+                        dark: {
+                            bg: '#09090b', // Zinc 950
+                            card: '#18181b', // Zinc 900
+                            border: '#27272a', // Zinc 800
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: white;
+        }
+        
+        /* App Container mimicking modern phone */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            max-height: 880px;
+            background-color: #09090b;
+            position: relative;
+            /* Subtle modern glow */
+            box-shadow: 0 0 80px -20px rgba(34, 197, 94, 0.15); 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Hide Scrollbar */
+        .scrollable-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .scrollable-content::-webkit-scrollbar { display: none; }
+
+        /* Loader Animation */
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loader-spin { animation: spin-slow 2s linear infinite; }
+
+        /* Modern Glass Input */
+        .modern-input {
+            background: #1e1e22;
+            border: 1px solid #3f3f46;
+            color: #e4e4e7;
+            transition: all 0.3s ease;
+        }
+        .modern-input:focus {
+            background: #27272a;
+            border-color: #3b82f6; /* Blue tint on focus like screenshot */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        /* Real Checkmark Button */
+        .btn-real-check {
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.1s, filter 0.2s;
+        }
+        .btn-real-check:active {
+            transform: scale(0.98);
+            filter: brightness(0.9);
+        }
+
+        /* Modal backdrop animation */
+        .modal-enter { opacity: 0; }
+        .modal-enter-active { opacity: 1; transition: opacity 0.2s ease-out; }
+        .modal-content-enter { transform: scale(0.9) translateY(20px); opacity: 0; }
+        .modal-content-active { transform: scale(1) translateY(0); opacity: 1; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Navbar -->
+        <nav class="z-40 bg-dark-bg/80 backdrop-blur-xl border-b border-white/5 px-6 py-5 shrink-0">
+            <div class="flex flex-col items-center justify-center space-y-5">
+                <!-- Logo -->
+                <div class="text-2xl font-extrabold tracking-tight text-white drop-shadow-lg">
+                    Script <span class="text-brand">RB</span>
+                </div>
+                
+                <!-- Nav Pills -->
+                <div class="flex w-full justify-between bg-white/5 p-1 rounded-xl">
+                    <button class="flex-1 py-2 text-xs font-semibold rounded-lg bg-brand text-black shadow-lg shadow-green-500/20">Home</button>
+                    <button class="flex-1 py-2 text-xs font-semibold text-gray-400 hover:text-white transition-colors">Exploits</button>
+                    <button class="flex-1 py-2 text-xs font-semibold text-gray-400 hover:text-white transition-colors">Tools</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="scrollable-content px-5 py-6 space-y-8">
+
+            <!-- Search -->
+            <div class="relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-brand to-blue-600 rounded-2xl opacity-20 group-hover:opacity-40 transition duration-500 blur"></div>
+                <div class="relative flex items-center bg-[#1c1c1e] rounded-xl overflow-hidden border border-white/5">
+                    <input type="text" 
+                           placeholder="Search scripts..." 
+                           class="w-full bg-transparent text-gray-200 py-3.5 pl-4 pr-12 focus:outline-none placeholder-gray-500 text-sm font-medium">
+                    <button class="px-4 text-gray-400 hover:text-brand transition-colors">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <div class="flex items-center space-x-3">
+                <div class="h-6 w-1 bg-brand rounded-full shadow-[0_0_10px_#22c55e]"></div>
+                <h2 class="text-lg font-bold text-white tracking-wide">Trending Scripts</h2>
+            </div>
+
+            <!-- Cards -->
+            <div class="flex flex-col space-y-5 pb-8">
+
+                <!-- Card 1 -->
+                <div class="bg-dark-card rounded-3xl overflow-hidden border border-white/5 hover:border-brand/30 transition-all duration-300 shadow-xl group shrink-0">
+                    <div class="relative h-48 bg-gray-800 overflow-hidden">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUoVDmn4PhiZFExifzOZevcn-j1ddl3FOYPw&s" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-3 left-4">
+                             <span class="text-[10px] font-bold uppercase tracking-wider text-brand mb-1 block">Survival</span>
+                             <h3 class="text-lg font-bold text-white leading-none">99 Nights</h3>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 space-y-3">
+                        <p class="text-gray-400 text-xs leading-relaxed line-clamp-2 font-medium">
+                            Survive 99 days with auto-farm and ESP. The ultimate survival tool.
+                        </p>
+                        <button onclick="openModal('99 Nights Script')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-brand hover:text-black border border-white/10 text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-lg cursor-pointer flex items-center justify-center gap-2 group-hover:shadow-green-500/10">
+                            DOWNLOAD
+                            <i class="fa-solid fa-download text-[10px] opacity-70"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-dark-card rounded-3xl overflow-hidden border border-white/5 hover:border-brand/30 transition-all duration-300 shadow-xl group shrink-0">
+                    <div class="relative h-48 bg-gray-800 overflow-hidden">
+                        <img src="https://i.ytimg.com/vi/mEp-u1GFxts/sddefault.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-3 left-4">
+                             <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400 mb-1 block">OP Mode</span>
+                             <h3 class="text-lg font-bold text-white leading-none">Plants vs Brainrots</h3>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 space-y-3">
+                        <p class="text-gray-400 text-xs leading-relaxed line-clamp-2 font-medium">
+                            Infinite Sun, God Mode, Instant Kill. Dominate the game effortlessly.
+                        </p>
+                        <button onclick="openModal('Plants Vs Brainrots')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-brand hover:text-black border border-white/10 text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-lg cursor-pointer flex items-center justify-center gap-2">
+                            DOWNLOAD
+                            <i class="fa-solid fa-download text-[10px] opacity-70"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-dark-card rounded-3xl overflow-hidden border border-white/5 hover:border-brand/30 transition-all duration-300 shadow-xl group shrink-0">
+                    <div class="relative h-48 bg-gray-800 overflow-hidden">
+                        <img src="https://lh3.googleusercontent.com/I9rqivpvM_9tdBuzFbQkfSmLvkHDJ7Qc8KyUYH2viWED6XOZBhM_1FM1zoLKxgeOrzBVkz9LdpiIMDCDmkYwaVhN1Q=s1280-w1280-h800" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                         <div class="absolute bottom-3 left-4">
+                             <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400 mb-1 block">Auto Farm</span>
+                             <h3 class="text-lg font-bold text-white leading-none">Blox Fruits HUB</h3>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 space-y-3">
+                        <p class="text-gray-400 text-xs leading-relaxed line-clamp-2 font-medium">
+                            Best auto farm for all seas. Raid, Quest, and Fruit Sniper included.
+                        </p>
+                        <button onclick="openModal('Blox Fruits Hub')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-brand hover:text-black border border-white/10 text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-lg cursor-pointer flex items-center justify-center gap-2">
+                            DOWNLOAD
+                            <i class="fa-solid fa-download text-[10px] opacity-70"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-dark-card rounded-3xl overflow-hidden border border-white/5 hover:border-brand/30 transition-all duration-300 shadow-xl group shrink-0">
+                    <div class="relative h-48 bg-gray-800 overflow-hidden">
+                        <img src="https://i.pinimg.com/736x/40/23/60/4023600b62cce4bc24dbe7aa2a059f57.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                         <div class="absolute bottom-3 left-4">
+                             <span class="text-[10px] font-bold uppercase tracking-wider text-yellow-400 mb-1 block">Troll</span>
+                             <h3 class="text-lg font-bold text-white leading-none">Steal a brainrot</h3>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 space-y-3">
+                        <p class="text-gray-400 text-xs leading-relaxed line-clamp-2 font-medium">
+                            Auto steal, infinite speed, and ultimate troll features.
+                        </p>
+                        <button onclick="openModal('Steal a brainrot')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-brand hover:text-black border border-white/10 text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-lg cursor-pointer flex items-center justify-center gap-2">
+                            DOWNLOAD
+                            <i class="fa-solid fa-download text-[10px] opacity-70"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <footer class="border-t border-white/5 py-8 text-center">
+                <p class="text-gray-600 text-[10px] uppercase tracking-widest font-bold">Script RB App v2.0</p>
+            </footer>
+        </div>
+
+        <!-- ================= MODAL ================= -->
+        <div id="modalOverlay" class="absolute inset-0 bg-black/60 backdrop-blur-md z-50 hidden flex items-center justify-center px-6 transition-opacity duration-300 opacity-0">
+            
+            <!-- Modal Box -->
+            <div id="modalContent" class="bg-[#18181b] w-full rounded-[2rem] p-6 shadow-2xl relative border border-white/10 transform scale-90 opacity-0 transition-all duration-300">
+                
+                <!-- Header with Close -->
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Connect the script</h3>
+                        <!-- Dynamic Script Name -->
+                        <p id="modalScriptName" class="text-brand text-xs font-mono mt-1 opacity-90">Selected: None</p>
+                    </div>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-white transition-colors cursor-pointer p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- STEP 1: Input Form -->
+                <div id="step1" class="space-y-6">
+                    
+                    <!-- Modern Input (Styled like screenshot but cleaner) -->
+                    <div class="relative">
+                        <input type="text" id="usernameInput" placeholder="Enter username..." 
+                               class="w-full modern-input font-mono rounded-xl py-4 px-4 text-center text-sm shadow-inner placeholder-gray-500">
+                    </div>
+
+                    <!-- Real Checkmark Button (Big Green Bar) -->
+                    <button onclick="startConnection()" class="w-full btn-real-check rounded-xl py-3 shadow-lg shadow-green-500/20 cursor-pointer flex items-center justify-center group h-14">
+                        <!-- SVG Checkmark -->
+                        <svg class="w-8 h-8 text-black group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- STEP 2: Loading (Keep existing logic) -->
+                <div id="step2" class="hidden text-center py-8">
+                    <div class="flex justify-center mb-6 relative">
+                         <!-- Glow behind logo -->
+                        <div class="absolute inset-0 bg-brand/20 blur-xl rounded-full animate-pulse"></div>
+                        <img src="https://www.freelogovectors.net/wp-content/uploads/2021/12/robloxlogo-freelogovectors.net_.png" 
+                             alt="Loading" 
+                             class="w-24 h-24 loader-spin object-contain relative z-10 drop-shadow-2xl">
+                    </div>
+                    <p class="text-gray-300 font-mono text-xs animate-pulse tracking-widest uppercase">Connecting to server...</p>
+                </div>
+
+                <!-- STEP 3: Success -->
+                <div id="step3" class="hidden text-center space-y-5 py-4">
+                    <div class="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-2 border border-brand/20">
+                        <i class="fa-solid fa-check text-4xl text-brand drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-1">Success!</h3>
+                        <p class="text-gray-400 text-xs">Script injected successfully.</p>
+                    </div>
+                    
+                    <button onclick="closeModal()" class="w-full bg-[#27272a] hover:bg-[#3f3f46] text-white font-bold py-3.5 rounded-xl transition-colors text-sm border border-white/5 cursor-pointer">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalContent = document.getElementById('modalContent');
+        const usernameInput = document.getElementById('usernameInput');
+        const modalScriptName = document.getElementById('modalScriptName');
+        
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+
+        function openModal(scriptName) {
+            // Reset content
+            step1.classList.remove('hidden');
+            step2.classList.add('hidden');
+            step3.classList.add('hidden');
+            usernameInput.value = '';
+            
+            // Set script name
+            modalScriptName.innerText = "Selected: " + scriptName;
+
+            // Show animation
+            modalOverlay.classList.remove('hidden');
+            // Force reflow
+            void modalOverlay.offsetWidth;
+            
+            modalOverlay.classList.remove('opacity-0');
+            modalContent.classList.remove('scale-90', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-90', 'opacity-0');
+            
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+            }, 300);
+        }
+
+        function startConnection() {
+            if(usernameInput.value.trim() === "") {
+                // Shake animation for error
+                usernameInput.classList.add('border-red-500', 'animate-pulse');
+                setTimeout(() => usernameInput.classList.remove('border-red-500', 'animate-pulse'), 500);
+                return;
+            }
+
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden');
+
+            // Simulate loading
+            setTimeout(() => {
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+            }, 2500);
+        }
+
+        // Close on backdrop click
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
